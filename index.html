@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quinta Modelo — sitio demostrativo para salones de eventos</title>
+<meta name="description" content="Sitio modelo para un salón de eventos: cotizador por pasos, calendario de disponibilidad y avisos automáticos al dueño.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+/* ═══════════ DESIGN TOKENS ═══════════ */
+:root{
+  --crema:#FAF6F0; --arena:#F0E9DE; --arena2:#E6DCCC;
+  --verde:#2B4034; --verde-p:#1C2820;
+  --terra:#A94A32; --terra-o:#8B3A26;
+  --laton:#B08D57; --laton-t:#846434;
+  --grafito:#40453F; --salvia:#527056; --ambar:#8F5F14;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --deco:'Marcellus',Georgia,serif;
+  --r-s:4px; --r-m:8px; --r-pill:999px;
+  --sh-1:0 1px 3px rgba(28,40,32,.06);
+  --sh-2:0 12px 32px rgba(28,40,32,.10);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --pad-sec:clamp(64px,10vw,128px);
+  --gut:clamp(20px,5vw,64px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--hh,124px) + 16px)}
+body{font-family:var(--sans);background:var(--crema);color:var(--grafito);
+  font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:var(--terra-o)}
+:focus-visible{outline:2px solid var(--laton);outline-offset:3px;border-radius:2px}
+.container{max-width:1280px;margin:0 auto;padding:0 var(--gut)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+h1,h2,h3{font-family:var(--serif);font-weight:600;color:var(--verde);letter-spacing:-.015em}
+h1{font-size:clamp(2.5rem,6vw,4.5rem);line-height:1.05;letter-spacing:-.025em}
+h2{font-size:clamp(2rem,4vw,3rem);line-height:1.12}
+h3{font-size:clamp(1.375rem,2.5vw,1.75rem);line-height:1.25}
+p{margin-bottom:14px}
+.eyebrow{font-family:var(--deco);font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--laton-t);margin-bottom:14px;display:block}
+.lede{font-size:1.125rem;line-height:1.65;max-width:62ch}
+section{padding:var(--pad-sec) 0}
+.alt{background:var(--arena)}
+
+/* ═══════════ BOTONES ═══════════ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-family:var(--sans);font-size:15px;font-weight:600;letter-spacing:.02em;
+  padding:15px 30px;border-radius:var(--r-pill);border:0;cursor:pointer;
+  text-decoration:none;transition:all 180ms var(--ease);min-height:48px;white-space:nowrap}
+.btn-1{background:var(--terra);color:var(--crema)}
+.btn-1:hover{background:var(--terra-o);transform:translateY(-2px);box-shadow:0 6px 16px rgba(28,40,32,.18)}
+.btn-1:active{transform:translateY(0)}
+.btn-2{background:transparent;color:var(--crema);border:1.5px solid rgba(250,246,240,.65)}
+.btn-2:hover{background:rgba(250,246,240,.12);border-color:var(--crema)}
+.btn-3{background:transparent;color:var(--verde);border:1.5px solid var(--arena2)}
+.btn-3:hover{border-color:var(--laton);background:var(--arena)}
+.btn-wa{background:#25D366;color:#fff}
+.btn-wa:hover{background:#1FAF52}
+.btn-lg{padding:17px 38px;font-size:16px}
+.btn-block{width:100%}
+
+/* ═══════════ HEADER ═══════════ */
+header{position:fixed;top:0;left:0;right:0;z-index:60;transition:all 220ms var(--ease)}
+header .bar{display:flex;align-items:center;justify-content:space-between;
+  height:88px;transition:height 220ms var(--ease)}
+header.solid{background:var(--crema);box-shadow:var(--sh-1)}
+header.solid .bar{height:64px}
+.logo{font-family:var(--serif);font-size:30px;font-weight:600;color:var(--crema);
+  line-height:1;text-decoration:none;transition:color 220ms var(--ease)}
+.logo small{display:block;font-family:var(--deco);font-size:8.5px;letter-spacing:.28em;
+  text-transform:uppercase;color:var(--laton);margin-top:4px;font-weight:400}
+header.solid .logo{color:var(--verde)}
+nav.main{display:flex;align-items:center;gap:30px}
+nav.main a{color:rgba(250,246,240,.9);text-decoration:none;font-size:14.5px;font-weight:500;
+  padding:6px 0;border-bottom:2px solid transparent;transition:all 180ms var(--ease)}
+nav.main a:hover{color:#fff;border-bottom-color:var(--laton)}
+header.solid nav.main a{color:var(--verde)}
+header.solid nav.main a:hover{color:var(--terra)}
+.hactions{display:flex;align-items:center;gap:16px}
+.tel{display:flex;align-items:center;gap:7px;color:rgba(250,246,240,.9);text-decoration:none;
+  font-size:14px;font-weight:500}
+header.solid .tel{color:var(--verde)}
+.burger,.wa-ico{display:none;background:none;border:0;cursor:pointer;padding:10px;
+  color:var(--crema);font-size:22px;line-height:1;min-width:48px;min-height:48px;
+  align-items:center;justify-content:center}
+header.solid .burger{color:var(--verde)}
+
+/* panel móvil */
+.mpanel{position:fixed;inset:0 0 0 auto;width:min(340px,86vw);background:var(--verde-p);
+  z-index:80;transform:translateX(100%);transition:transform 280ms var(--ease);
+  padding:24px;display:flex;flex-direction:column;overflow-y:auto}
+.mpanel.open{transform:translateX(0)}
+.mpanel .x{align-self:flex-end;background:none;border:0;color:var(--crema);font-size:26px;
+  cursor:pointer;padding:8px;min-width:48px;min-height:48px}
+.mpanel a.mlink{color:var(--crema);text-decoration:none;font-family:var(--serif);font-size:24px;
+  padding:14px 0;border-bottom:1px solid rgba(176,141,87,.22);display:block}
+.mpanel .mfoot{margin-top:auto;padding-top:24px}
+.mpanel .mfoot p{color:rgba(240,233,222,.6);font-size:13px;margin-bottom:6px}
+.mpanel .mfoot a{color:var(--laton);font-size:14px;display:block;margin-bottom:6px;text-decoration:none}
+.scrim{position:fixed;inset:0;background:rgba(28,40,32,.6);z-index:70;opacity:0;
+  pointer-events:none;transition:opacity 240ms}
+.scrim.on{opacity:1;pointer-events:auto}
+
+/* ═══════════ DEMO RIBBON ═══════════ */
+.demo{background:var(--verde-p);color:var(--arena);font-size:12.5px;text-align:center;
+  padding:9px 16px;line-height:1.4}
+.demo b{color:var(--laton)}
+.demo button{background:none;border:0;color:rgba(240,233,222,.5);cursor:pointer;
+  margin-left:10px;font-size:14px}
+
+/* ═══════════ HERO ═══════════ */
+.hero{position:relative;min-height:100dvh;display:flex;align-items:center;
+  padding-top:calc(var(--hh,124px) + 44px);padding-bottom:80px;overflow:hidden}
+.hero-bg{position:absolute;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 90% 60% at 72% 18%, rgba(224,176,110,.34), transparent 62%),
+    radial-gradient(ellipse 70% 55% at 18% 88%, rgba(43,64,52,.9), transparent 65%),
+    linear-gradient(168deg,#3E5A47 0%,#2B4034 42%,#1C2820 100%);}
+.hero-bg::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(to right,rgba(28,40,32,.82) 0%,rgba(28,40,32,.55) 48%,rgba(28,40,32,.2) 100%);}
+.hero-glow{position:absolute;z-index:1;right:-6%;top:14%;width:min(620px,58vw);height:min(620px,58vw);
+  border-radius:50%;background:radial-gradient(circle,rgba(240,214,160,.3),transparent 66%);
+  filter:blur(28px)}
+.hero-lights{position:absolute;z-index:1;inset:auto 0 34% 0;height:2px;
+  background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(240,214,160,.85) 46px 50px);
+  opacity:.5;transform:rotate(-1.4deg)}
+.hero-lights.b{bottom:52%;opacity:.28;transform:rotate(1deg)}
+.hero .container{position:relative;z-index:2}
+.hero-in{max-width:660px}
+.hero .rate{display:inline-flex;align-items:center;gap:8px;background:rgba(250,246,240,.1);
+  border:1px solid rgba(176,141,87,.42);border-radius:var(--r-pill);padding:7px 16px;
+  font-size:13px;color:var(--crema);margin-bottom:26px;backdrop-filter:blur(6px)}
+.hero .rate b{color:var(--laton)}
+.hero h1{color:var(--crema);margin-bottom:22px}
+.hero .sub{font-size:clamp(1.0625rem,1.9vw,1.3125rem);line-height:1.55;
+  color:rgba(250,246,240,.9);max-width:52ch;margin-bottom:28px}
+.trust{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:34px}
+.trust span{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:rgba(250,246,240,.92);
+  background:rgba(250,246,240,.09);border:1px solid rgba(250,246,240,.16);
+  padding:8px 15px;border-radius:var(--r-pill)}
+.trust i{font-style:normal;color:var(--laton)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:16px}
+.hero .fine{font-size:13.5px;color:rgba(250,246,240,.62)}
+.scroll-i{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:2;
+  color:rgba(250,246,240,.55);font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;
+  text-align:center;text-decoration:none}
+.scroll-i span{display:block;font-size:18px;animation:bob 2.4s ease-in-out infinite;margin-top:4px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+
+/* ═══════════ CREDENCIALES ═══════════ */
+.creds{background:var(--arena);padding:52px 0;border-bottom:1px solid var(--arena2)}
+.creds-g{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center}
+.cred b{display:block;font-family:var(--serif);font-size:clamp(2.25rem,4.5vw,3.25rem);
+  color:var(--verde);font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.cred span{display:block;font-size:13px;color:var(--grafito);margin-top:8px;line-height:1.4}
+.cred i{display:block;font-style:normal;font-size:10.5px;color:var(--ambar);margin-top:3px}
+
+/* ═══════════ SECCIÓN HEAD ═══════════ */
+.shead{max-width:64ch;margin-bottom:44px}
+.shead.ctr{margin-left:auto;margin-right:auto;text-align:center}
+.shead h2{margin-bottom:14px}
+
+/* ═══════════ BENTO ESPACIOS ═══════════ */
+.toggle-dn{display:inline-flex;align-items:center;gap:14px;background:var(--crema);
+  border:1px solid var(--arena2);border-radius:var(--r-pill);padding:6px;margin-bottom:28px}
+.toggle-dn button{background:none;border:0;padding:9px 20px;border-radius:var(--r-pill);
+  font-family:var(--sans);font-size:13.5px;font-weight:600;color:var(--grafito);cursor:pointer;
+  transition:all 180ms var(--ease);min-height:40px}
+.toggle-dn button.on{background:var(--verde);color:var(--crema)}
+.alt .toggle-dn{background:#fff}
+
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.sp{position:relative;border-radius:var(--r-m);overflow:hidden;cursor:pointer;
+  border:0;padding:0;text-align:left;font-family:inherit;display:block;
+  transition:transform 280ms var(--ease),box-shadow 280ms var(--ease)}
+.sp:hover{transform:translateY(-4px);box-shadow:var(--sh-2)}
+.sp-a{grid-column:span 7;aspect-ratio:16/10}
+.sp-b{grid-column:span 5;aspect-ratio:4/5}
+.sp-c{grid-column:span 4;aspect-ratio:1/1}
+.sp-img{position:absolute;inset:0;transition:transform 500ms var(--ease),background 400ms}
+.sp:hover .sp-img{transform:scale(1.05)}
+.sp-img::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(28,40,32,.9) 0%,rgba(28,40,32,.35) 42%,transparent 72%)}
+.sp-body{position:absolute;inset:auto 0 0 0;padding:20px;z-index:2}
+.sp-body h3{color:var(--crema);margin-bottom:8px;font-size:clamp(1.25rem,2vw,1.6rem)}
+.cap{position:absolute;top:14px;left:14px;z-index:2;background:rgba(250,246,240,.94);
+  color:var(--verde);font-size:11.5px;font-weight:700;padding:6px 13px;border-radius:var(--r-pill);
+  letter-spacing:.02em}
+.amen{display:flex;flex-wrap:wrap;gap:6px}
+.amen span{font-size:11px;color:rgba(250,246,240,.88);background:rgba(250,246,240,.14);
+  border:1px solid rgba(250,246,240,.2);padding:4px 10px;border-radius:var(--r-s)}
+.ph-tag{position:absolute;top:14px;right:14px;z-index:3;font-size:9.5px;letter-spacing:.08em;
+  background:rgba(28,40,32,.72);color:var(--laton);padding:4px 9px;border-radius:var(--r-s);
+  text-transform:uppercase;font-weight:600}
+
+/* imágenes placeholder — día */
+.i-jardin{background:linear-gradient(150deg,#7E9C6E 0%,#5A7A54 45%,#3E5A47 100%)}
+.i-terraza{background:linear-gradient(150deg,#C9B695 0%,#A8946F 48%,#6E6244 100%)}
+.i-pista{background:linear-gradient(150deg,#9FAF8C 0%,#6E8A64 100%)}
+.i-suite{background:linear-gradient(150deg,#DCCDB4 0%,#B49B78 100%)}
+.i-alberca{background:linear-gradient(150deg,#8FBAC0 0%,#5A8A96 100%)}
+/* noche */
+.night .i-jardin{background:linear-gradient(150deg,#3E5A47 0%,#26382D 50%,#161F19 100%)}
+.night .i-terraza{background:linear-gradient(150deg,#6E5C3C 0%,#3D3524 55%,#1E1B14 100%)}
+.night .i-pista{background:linear-gradient(150deg,#4A3F5E 0%,#241E33 100%)}
+.night .i-suite{background:linear-gradient(150deg,#5C4A34 0%,#2B2119 100%)}
+.night .i-alberca{background:linear-gradient(150deg,#2E5A66 0%,#12303A 100%)}
+.night .i-jardin::before,.night .i-terraza::before,.night .i-pista::before{
+  content:'';position:absolute;inset:auto 0 42% 0;height:2px;
+  background:repeating-linear-gradient(90deg,transparent 0 26px,rgba(240,214,160,.9) 26px 29px);
+  opacity:.75;transform:rotate(-1.2deg);z-index:1}
+
+/* ═══════════ ESTIMADOR ═══════════ */
+.pk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:40px}
+.pk{background:#fff;border:1.5px solid var(--arena2);border-radius:var(--r-m);padding:26px 22px;
+  cursor:pointer;transition:all 200ms var(--ease);text-align:left;font-family:inherit;position:relative;
+  display:flex;flex-direction:column;align-items:stretch}
+.pk:hover{border-color:var(--laton)}
+.pk.on{border-color:var(--terra);box-shadow:0 0 0 3px rgba(169,74,50,.1)}
+.pk .star{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--laton);
+  color:var(--verde-p);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:4px 12px;border-radius:var(--r-pill);white-space:nowrap}
+.pk h3{font-size:1.5rem;margin-bottom:4px}
+.pk .for{font-size:12.5px;color:var(--laton-t);margin-bottom:16px;font-weight:500}
+.pk ul{list-style:none;margin-bottom:18px}
+.pk li{font-size:13.5px;padding-left:20px;position:relative;margin-bottom:7px;line-height:1.45}
+.pk li::before{content:'✓';position:absolute;left:0;color:var(--salvia);font-weight:700}
+.pk li.off{color:#9A9A94}
+.pk li.off::before{content:'—';color:#C4C0B8}
+.pk .price{font-family:var(--serif);font-size:1.55rem;color:var(--verde);font-weight:600;
+  border-top:1px solid var(--arena2);padding-top:14px;margin-top:auto}
+.pk .price small{display:block;font-family:var(--sans);font-size:11.5px;color:var(--grafito);
+  font-weight:400;letter-spacing:.02em}
+
+.est{background:var(--verde-p);border-radius:var(--r-m);padding:clamp(26px,4vw,44px);color:var(--arena)}
+.est h3{color:var(--crema);margin-bottom:6px}
+.est .est-sub{color:rgba(240,233,222,.62);font-size:14.5px;margin-bottom:30px}
+.est label{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--laton);font-weight:600;margin-bottom:14px}
+.slide-wrap{margin-bottom:30px}
+.slide-val{font-family:var(--serif);font-size:2.25rem;color:var(--crema);font-weight:600;
+  margin-bottom:10px;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;
+  background:rgba(240,233,222,.24);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;
+  border-radius:50%;background:var(--laton);cursor:pointer;border:3px solid var(--verde-p);
+  box-shadow:0 2px 8px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--laton);
+  cursor:pointer;border:3px solid var(--verde-p)}
+.slide-ends{display:flex;justify-content:space-between;font-size:12px;
+  color:rgba(240,233,222,.45);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:30px}
+.chip{background:rgba(240,233,222,.07);border:1px solid rgba(240,233,222,.22);color:var(--arena);
+  font-family:var(--sans);font-size:13px;padding:9px 16px;border-radius:var(--r-pill);cursor:pointer;
+  transition:all 180ms var(--ease);min-height:40px}
+.chip:hover{border-color:var(--laton)}
+.chip.on{background:var(--laton);border-color:var(--laton);color:var(--verde-p);font-weight:600}
+.est-out{border-top:1px solid rgba(176,141,87,.3);padding-top:28px;margin-top:4px}
+.est-out .lbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--laton);
+  font-weight:600;margin-bottom:10px}
+.est-num{font-family:var(--serif);font-size:clamp(2rem,5.2vw,3.25rem);color:var(--crema);
+  font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums;margin-bottom:12px}
+.est-note{font-size:13px;color:rgba(240,233,222,.55);max-width:52ch;margin-bottom:24px;line-height:1.55}
+
+/* ═══════════ NO COBRAMOS ═══════════ */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.box{background:#fff;border:1px solid var(--arena2);border-radius:var(--r-m);padding:28px}
+.alt .box{background:var(--crema)}
+.box h3{font-size:1.35rem;margin-bottom:16px}
+.box ul{list-style:none}
+.box li{padding-left:26px;position:relative;margin-bottom:10px;font-size:14.5px;line-height:1.5}
+.box.ok li::before{content:'✓';position:absolute;left:0;color:var(--salvia);font-weight:800}
+.box.warn li::before{content:'!';position:absolute;left:2px;color:var(--ambar);font-weight:800}
+.box.ok h3{color:var(--salvia)} .box.warn h3{color:var(--ambar)}
+
+/* ═══════════ GALERÍA ═══════════ */
+.filters{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:26px}
+.filters button{background:transparent;border:1px solid var(--arena2);color:var(--grafito);
+  font-family:var(--sans);font-size:13.5px;font-weight:500;padding:9px 18px;border-radius:var(--r-pill);
+  cursor:pointer;transition:all 180ms var(--ease);min-height:40px}
+.filters button:hover{border-color:var(--laton)}
+.filters button.on{background:var(--verde);border-color:var(--verde);color:var(--crema);font-weight:600}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
+.gi{position:relative;border-radius:var(--r-m);overflow:hidden;aspect-ratio:4/3;
+  transition:transform 260ms var(--ease);cursor:pointer;border:0;padding:0;display:block}
+.gi.tall{aspect-ratio:3/4}
+.gi:hover{transform:scale(1.02)}
+.gi .lab{position:absolute;inset:auto 0 0 0;padding:12px;z-index:2;
+  background:linear-gradient(transparent,rgba(28,40,32,.88));
+  color:var(--crema);font-size:12px;font-weight:500;text-align:left}
+.gi[hidden]{display:none}
+
+/* ═══════════ TESTIMONIOS ═══════════ */
+.tg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tc{background:#fff;border:1px solid var(--arena2);border-radius:var(--r-m);padding:26px;
+  display:flex;flex-direction:column}
+.alt .tc{background:var(--crema)}
+.tc .stars{color:var(--laton);font-size:15px;letter-spacing:2px;margin-bottom:14px}
+.tc blockquote{font-family:var(--serif);font-size:1.1875rem;line-height:1.45;color:var(--verde);
+  margin-bottom:18px;flex:1}
+.tc .who{font-size:13px;color:var(--laton-t);font-weight:600;margin-bottom:14px}
+.tc .glink{font-size:12.5px;color:var(--terra-o);text-decoration:none;font-weight:600;
+  display:inline-flex;align-items:center;gap:5px}
+.tc .glink:hover{text-decoration:underline}
+.samp{display:inline-block;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--arena2);color:var(--laton-t);padding:3px 8px;border-radius:var(--r-s);
+  font-weight:700;margin-bottom:12px}
+
+/* ═══════════ FAQ ═══════════ */
+.faq{max-width:820px;margin:0 auto}
+.fq{border-bottom:1px solid var(--arena2)}
+.fq summary{padding:20px 40px 20px 0;cursor:pointer;font-size:1.0625rem;font-weight:600;
+  color:var(--verde);position:relative;list-style:none;line-height:1.45}
+.fq summary::-webkit-details-marker{display:none}
+.fq summary::after{content:'+';position:absolute;right:8px;top:19px;font-size:24px;
+  color:var(--terra);font-weight:400;transition:transform 220ms var(--ease);line-height:1}
+.fq[open] summary::after{transform:rotate(45deg)}
+.fq .ans{padding:0 40px 22px 0;font-size:15px;line-height:1.65}
+.fq .ans p:last-child{margin-bottom:0}
+
+/* ═══════════ LLUVIA ═══════════ */
+.rain{background:var(--verde-p);color:var(--arena);position:relative;overflow:hidden}
+.rain::before{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(104deg,transparent 0 22px,rgba(176,204,214,.055) 22px 24px);
+  pointer-events:none}
+.rain .container{position:relative;z-index:1}
+.rain h2{color:var(--crema)}
+.rain .lede{color:rgba(240,233,222,.8)}
+.rain-g{display:grid;grid-template-columns:1.15fr 1fr;gap:44px;align-items:center}
+.rain-vis{aspect-ratio:4/3;border-radius:var(--r-m);position:relative;overflow:hidden;
+  background:linear-gradient(160deg,#4A6157 0%,#2B4034 55%,#141C17 100%)}
+.rain-vis .roof{position:absolute;inset:14% 8% auto 8%;height:12px;border-radius:3px;
+  background:linear-gradient(#8A7350,#5E4E36)}
+.rain-vis .glow{position:absolute;inset:auto 12% 18% 12%;height:120px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(240,214,160,.32),transparent 70%);filter:blur(16px)}
+
+/* ═══════════ MODAL FORM ═══════════ */
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
+  padding:16px;background:rgba(28,40,32,.72);backdrop-filter:blur(4px);overflow-y:auto}
+.modal.open{display:flex}
+.mbox{background:var(--crema);border-radius:12px;width:100%;max-width:620px;
+  padding:clamp(24px,4vw,40px);position:relative;max-height:94vh;overflow-y:auto;
+  animation:pop 280ms var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.mbox .close{position:absolute;top:14px;right:14px;background:none;border:0;font-size:24px;
+  color:var(--grafito);cursor:pointer;min-width:48px;min-height:48px;line-height:1}
+.prog{display:flex;align-items:center;gap:16px;margin-bottom:26px;padding-right:44px}
+.dots{display:flex;gap:7px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--arena2);transition:background 220ms}
+.dots i.on{background:var(--terra)}
+.prog span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--laton-t);font-weight:600}
+.step{display:none}
+.step.on{display:block;animation:fade 260ms var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+.step h3{margin-bottom:6px}
+.step .hint{font-size:14px;color:var(--laton-t);margin-bottom:24px}
+.opt-g{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:8px}
+.opt{background:#fff;border:1.5px solid var(--arena2);border-radius:var(--r-m);padding:20px 10px;
+  cursor:pointer;text-align:center;font-family:inherit;transition:all 180ms var(--ease);min-height:48px}
+.opt:hover{border-color:var(--laton);transform:translateY(-2px)}
+.opt.on{border-color:var(--terra);background:#fff;box-shadow:0 0 0 3px rgba(169,74,50,.1)}
+.opt .ic{font-size:26px;display:block;margin-bottom:8px;line-height:1}
+.opt b{font-size:13.5px;color:var(--verde);font-weight:600}
+.fl{margin-bottom:20px}
+.fl > label{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--laton-t);font-weight:700;margin-bottom:9px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:#fff;border:1.5px solid var(--arena2);color:var(--grafito);font-family:inherit;
+  font-size:14px;padding:11px 18px;border-radius:var(--r-pill);cursor:pointer;
+  transition:all 180ms var(--ease);min-height:44px}
+.pill:hover{border-color:var(--laton)}
+.pill.on{background:var(--verde);border-color:var(--verde);color:var(--crema);font-weight:600}
+.bud-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bud{background:#fff;border:1.5px solid var(--arena2);color:var(--verde);font-family:inherit;
+  font-size:14.5px;font-weight:500;padding:15px;border-radius:var(--r-m);cursor:pointer;
+  transition:all 180ms var(--ease);text-align:left;min-height:48px}
+.bud:hover{border-color:var(--laton)}
+.bud.on{border-color:var(--terra);box-shadow:0 0 0 3px rgba(169,74,50,.1);font-weight:600}
+.bud.soft{color:var(--laton-t);font-style:italic}
+input[type=text],input[type=tel],input[type=email]{width:100%;padding:14px 16px;
+  border:1.5px solid var(--arena2);border-radius:var(--r-m);font-family:inherit;font-size:16px;
+  background:#fff;color:var(--verde);transition:border-color 180ms}
+input:focus{border-color:var(--laton);outline:none}
+.phone-row{display:grid;grid-template-columns:88px 1fr;gap:10px}
+.phone-row .lada{padding:14px 12px;border:1.5px solid var(--arena2);border-radius:var(--r-m);
+  background:#fff;font-size:15px;color:var(--verde);text-align:center;font-weight:600}
+.chk-row{display:flex;gap:11px;align-items:flex-start;margin-bottom:22px;font-size:13.5px;line-height:1.5}
+.chk-row input{margin-top:4px;width:19px;height:19px;accent-color:var(--terra);flex-shrink:0}
+.nav-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:26px}
+.back{background:none;border:0;color:var(--laton-t);font-family:inherit;font-size:14px;
+  cursor:pointer;font-weight:500;padding:12px 4px;min-height:44px}
+.back:hover{color:var(--verde)}
+.fine{font-size:12.5px;color:var(--laton-t);text-align:center;margin-top:16px;line-height:1.5}
+.hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;
+  opacity:0!important;pointer-events:none}
+#ts{margin-bottom:16px;min-height:0}
+.msg{border-radius:var(--r-m);padding:14px 16px;margin-bottom:16px;font-size:14px;line-height:1.55;display:none}
+.msg.on{display:block}
+.msg.err{background:#F6DCD4;border:1px solid #E0B9AC;color:#8B3A26}
+.msg.err a{color:#8B3A26;font-weight:700}
+.btn[disabled]{opacity:.6;cursor:wait;transform:none!important}
+
+/* calendario */
+.cal{background:#fff;border:1.5px solid var(--arena2);border-radius:var(--r-m);padding:16px;margin-bottom:14px}
+.cal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.cal-h b{font-family:var(--serif);font-size:19px;color:var(--verde);font-weight:600}
+.cal-h button{background:none;border:0;font-size:19px;color:var(--terra);cursor:pointer;
+  padding:6px 12px;min-height:40px;min-width:40px}
+.cal-h button:disabled{color:var(--arena2);cursor:default}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-g .dow{font-size:10.5px;text-align:center;color:var(--laton-t);font-weight:700;padding:5px 0}
+.cd{aspect-ratio:1;border:0;background:none;border-radius:var(--r-s);font-family:inherit;
+  font-size:13px;color:var(--verde);cursor:pointer;position:relative;transition:all 150ms;
+  display:flex;align-items:center;justify-content:center;min-height:36px}
+.cd:hover:not(:disabled){background:var(--arena)}
+.cd.sel{background:var(--verde);color:var(--crema);font-weight:700}
+.cd.busy{color:#B6B2AA;cursor:not-allowed;text-decoration:line-through}
+.cd.busy::after{content:'✕';position:absolute;bottom:1px;font-size:7px;color:#B6B2AA}
+.cd.last{color:var(--ambar);font-weight:700}
+.cd.last::after{content:'!';position:absolute;bottom:1px;font-size:8px;color:var(--ambar);font-weight:800}
+.cd.free::after{content:'';position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;
+  background:var(--salvia)}
+.cd.sel::after{display:none}
+.cd.empty{visibility:hidden}
+.cal-key{display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:var(--grafito);margin-top:12px;
+  padding-top:10px;border-top:1px solid var(--arena2)}
+.cal-key span{display:flex;align-items:center;gap:5px}
+.cal-key i{font-style:normal;font-weight:800}
+
+/* éxito */
+.done{text-align:center;padding:12px 0}
+.done .tick{width:66px;height:66px;border-radius:50%;background:var(--salvia);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 22px}
+.done h3{margin-bottom:12px}
+.done .rec{background:var(--arena);border-radius:var(--r-m);padding:18px;margin:22px 0;
+  font-size:14.5px;line-height:1.6;text-align:left}
+.done .rec b{color:var(--verde)}
+.done-acts{display:grid;gap:10px;margin-top:22px}
+
+/* ═══════════ FOOTER ═══════════ */
+footer{background:var(--verde-p);color:rgba(240,233,222,.72);padding:72px 0 0}
+.fmap{height:280px;background:linear-gradient(140deg,#3A4A40,#1C2820);position:relative;
+  display:flex;align-items:center;justify-content:center;border-radius:var(--r-m);
+  margin-bottom:56px;overflow:hidden;border:1px solid rgba(176,141,87,.2)}
+.fmap::before{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent 0 38px,rgba(176,141,87,.09) 38px 39px),
+             repeating-linear-gradient(90deg,transparent 0 38px,rgba(176,141,87,.09) 38px 39px)}
+.fmap a{position:relative;z-index:1;text-align:center;color:var(--crema);text-decoration:none}
+.fmap .pin{font-size:34px;display:block;margin-bottom:8px}
+.fmap b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:4px}
+.fmap small{color:rgba(240,233,222,.6);font-size:13px}
+.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1.2fr 1.4fr;gap:40px;padding-bottom:52px}
+.fcol h4{font-family:var(--deco);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--laton);margin-bottom:18px;font-weight:400}
+.fcol .flogo{font-family:var(--serif);font-size:30px;color:var(--crema);font-weight:600;
+  line-height:1;margin-bottom:14px;display:block}
+.fcol p{font-size:14px;line-height:1.6;margin-bottom:16px}
+.fcol a{color:rgba(240,233,222,.72);text-decoration:none;font-size:14px;display:block;
+  margin-bottom:10px;transition:color 160ms}
+.fcol a:hover{color:var(--laton)}
+.social{display:flex;gap:10px}
+.social a{width:40px;height:40px;border:1px solid rgba(176,141,87,.35);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:14px;margin:0;color:var(--laton)}
+.social a:hover{background:rgba(176,141,87,.15)}
+.lead-box{background:rgba(240,233,222,.05);border:1px solid rgba(176,141,87,.25);
+  border-radius:var(--r-m);padding:22px}
+.lead-box p{font-size:13.5px;margin-bottom:14px;color:rgba(240,233,222,.78)}
+.lead-box b{color:var(--crema);font-family:var(--serif);font-size:16px;display:block;margin-bottom:6px}
+.lead-box input{width:100%;padding:12px 14px;border:1px solid rgba(176,141,87,.35);
+  border-radius:var(--r-m);background:rgba(28,40,32,.5);color:var(--crema);font-family:inherit;
+  font-size:15px;margin-bottom:10px}
+.lead-box input::placeholder{color:rgba(240,233,222,.35)}
+.legal{border-top:1px solid rgba(176,141,87,.2);padding:24px 0;display:flex;
+  justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:12.5px;color:rgba(240,233,222,.45)}
+.legal a{color:rgba(240,233,222,.45);text-decoration:none}
+.legal a:hover{color:var(--laton)}
+
+/* ═══════════ FLOTANTES ═══════════ */
+.wa-float{position:fixed;bottom:24px;right:24px;z-index:55;width:58px;height:58px;border-radius:50%;
+  background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:27px;text-decoration:none;box-shadow:0 5px 18px rgba(0,0,0,.24);
+  transition:transform 200ms var(--ease)}
+.wa-float:hover{transform:scale(1.07)}
+.mbar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:56;background:var(--crema);
+  border-top:1px solid var(--arena2);padding:11px 14px calc(11px + env(safe-area-inset-bottom));
+  gap:9px;box-shadow:0 -3px 16px rgba(28,40,32,.1)}
+.mbar .btn{flex:1;padding:14px 12px;font-size:14.5px}
+.mbar .btn-wa{flex:0 0 62px}
+
+/* ═══════════ REVEAL ═══════════ */
+.rv{opacity:0;transform:translateY(22px);transition:opacity 620ms var(--ease),transform 620ms var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+/* ═══════════ RESPONSIVE ═══════════ */
+@media(max-width:1024px){
+  nav.main,.tel,.hactions > .btn-1{display:none}
+  .logo{font-size:26px}
+  .logo small{white-space:nowrap;font-size:8px;letter-spacing:.22em}
+  .hactions{gap:4px}
+  .burger,.wa-ico{display:flex}
+  .wa-float{display:none}
+  .mbar{display:flex}
+  body{padding-bottom:76px}
+  .fgrid{grid-template-columns:1fr 1fr;gap:34px}
+  .pk-grid{grid-template-columns:1fr;gap:14px}
+  .tg{grid-template-columns:1fr}
+  .rain-g{grid-template-columns:1fr;gap:28px}
+}
+@media(max-width:820px){
+  .bento{grid-template-columns:1fr;gap:12px}
+  .sp-a,.sp-b,.sp-c{grid-column:span 1;aspect-ratio:4/5}
+  .creds-g{grid-template-columns:1fr 1fr;gap:28px 16px}
+  .two{grid-template-columns:1fr}
+  .opt-g{grid-template-columns:1fr 1fr}
+  .bud-g{grid-template-columns:1fr}
+  .hero{min-height:auto;padding-top:calc(var(--hh,124px) + 28px);padding-bottom:64px}
+  .hero-cta .btn{width:100%}
+  .scroll-i{display:none}
+}
+@media(max-width:560px){
+  .fgrid{grid-template-columns:1fr}
+  .gal{grid-template-columns:1fr 1fr}
+  .legal{flex-direction:column;gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════ HEADER ══════ -->
+<header id="hd">
+  <div class="demo" id="demo">
+    Sitio <b>modelo</b> para salones de eventos · Todos los datos, fotos y opiniones son de ejemplo · Hecho por Adrick para mostrar cómo funciona
+    <button onclick="killDemo()" aria-label="Cerrar aviso">✕</button>
+  </div>
+  <div class="container bar">
+    <a href="#top" class="logo">Quinta Modelo<small>Sitio demostrativo</small></a>
+    <nav class="main">
+      <a href="#espacios">Espacios</a>
+      <a href="#paquetes">Paquetes</a>
+      <a href="#galeria">Galería</a>
+      <a href="#opiniones">Opiniones</a>
+      <a href="#preguntas">Preguntas</a>
+    </nav>
+    <div class="hactions">
+      <a href="tel:+520000000000" class="tel">☎ 961 000 0000</a>
+      <button class="btn btn-1" onclick="openForm()">Consulta tu fecha</button>
+      <a href="https://wa.me/520000000000" class="wa-ico" aria-label="WhatsApp">💬</a>
+      <button class="burger" onclick="mopen()" aria-label="Abrir menú">☰</button>
+    </div>
+  </div>
+</header>
+
+<div class="scrim" id="scrim" onclick="mclose()"></div>
+<div class="mpanel" id="mpanel">
+  <button class="x" onclick="mclose()" aria-label="Cerrar menú">✕</button>
+  <a href="#espacios" class="mlink" onclick="mclose()">Espacios</a>
+  <a href="#paquetes" class="mlink" onclick="mclose()">Paquetes</a>
+  <a href="#galeria" class="mlink" onclick="mclose()">Galería</a>
+  <a href="#opiniones" class="mlink" onclick="mclose()">Opiniones</a>
+  <a href="#preguntas" class="mlink" onclick="mclose()">Preguntas</a>
+  <div class="mfoot">
+    <button class="btn btn-1 btn-block" onclick="mclose();openForm()">Consulta tu fecha</button>
+    <p style="margin-top:18px">Dirección del salón<br>Tuxtla Gutiérrez, Chiapas</p>
+    <a href="tel:+520000000000">☎ 961 000 0000</a>
+    <a href="https://wa.me/520000000000">💬 WhatsApp</a>
+  </div>
+</div>
+
+<!-- ══════ HERO ══════ -->
+<div class="hero" id="top">
+  <div class="hero-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-lights"></div>
+  <div class="hero-lights b"></div>
+  <div class="container">
+    <div class="hero-in">
+      <div class="rate">★★★★★ <b>4.8</b> en Google · 120 opiniones <i style="opacity:.6;font-style:normal">(ejemplo)</i></div>
+      <h1>El jardín donde Tuxtla celebra sus mejores días</h1>
+      <p class="sub">Jardín, terraza y salón en un solo lugar, con banquete propio y coordinación incluida. De 50 a 250 invitados, un solo evento al día.</p>
+      <div class="trust">
+        <span><i>☂</i> Terraza techada · llueva o truene</span>
+        <span><i>✓</i> Un solo evento al día</span>
+        <span><i>✦</i> Mobiliario y banquete incluidos</span>
+      </div>
+      <div class="hero-cta">
+        <button class="btn btn-1 btn-lg" onclick="openForm()">Consulta tu fecha →</button>
+        <a href="#galeria" class="btn btn-2 btn-lg">▷ Ver el jardín</a>
+      </div>
+      <p class="fine">Sin compromiso · Te respondemos el mismo día</p>
+    </div>
+  </div>
+  <a href="#espacios" class="scroll-i">Conoce los espacios<span>↓</span></a>
+</div>
+
+<!-- ══════ CREDENCIALES ══════ -->
+<div class="creds">
+  <div class="container">
+    <div class="creds-g">
+      <div class="cred"><b data-n="4.8" data-dec="1">0</b><span>estrellas en Google<br>120 opiniones<i>dato de ejemplo</i></span></div>
+      <div class="cred"><b data-n="500" data-pre="+">0</b><span>eventos celebrados<i>dato de ejemplo</i></span></div>
+      <div class="cred"><b>50–250</b><span>invitados<br>de capacidad</span></div>
+      <div class="cred"><b data-n="1">0</b><span>solo un evento<br>por día</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ ESPACIOS ══════ -->
+<section id="espacios">
+  <div class="container">
+    <div class="shead rv">
+      <span class="eyebrow">Los espacios</span>
+      <h2>Cinco espacios. Un solo evento al día. Todo tuyo.</h2>
+      <p class="lede">Nadie más celebra el mismo día que tú. El jardín completo, la terraza y la pista son tuyos de principio a fin.</p>
+    </div>
+
+    <div class="toggle-dn rv" role="group" aria-label="Ver espacios de día o de noche">
+      <button class="on" id="tDay" onclick="setDN(0)">☀ De día</button>
+      <button id="tNight" onclick="setDN(1)">🌙 De noche</button>
+    </div>
+
+    <div class="bento rv" id="bento">
+      <button class="sp sp-a" onclick="openForm()">
+        <div class="sp-img i-jardin"></div>
+        <span class="cap">hasta 250 invitados</span>
+        <span class="ph-tag">Foto: jardín montado</span>
+        <div class="sp-body">
+          <h3>Jardín Principal</h3>
+          <div class="amen"><span>✦ Iluminación arquitectónica</span><span>♿ Accesible</span><span>🅿 Valet</span></div>
+        </div>
+      </button>
+      <button class="sp sp-b" onclick="openForm()">
+        <div class="sp-img i-terraza"></div>
+        <span class="cap">hasta 180 invitados</span>
+        <span class="ph-tag">Foto: terraza</span>
+        <div class="sp-body">
+          <h3>Terraza Techada</h3>
+          <div class="amen"><span>☂ Techada</span><span>❄ Climatizada</span><span>🔌 220V</span></div>
+        </div>
+      </button>
+      <button class="sp sp-c" onclick="openForm()">
+        <div class="sp-img i-pista"></div>
+        <span class="cap">120 bailando</span>
+        <span class="ph-tag">Foto: pista</span>
+        <div class="sp-body">
+          <h3>Pista de Baile</h3>
+          <div class="amen"><span>🎧 DJ e iluminación</span></div>
+        </div>
+      </button>
+      <button class="sp sp-c" onclick="openForm()">
+        <div class="sp-img i-suite"></div>
+        <span class="cap">6 personas</span>
+        <span class="ph-tag">Foto: suite</span>
+        <div class="sp-body">
+          <h3>Suite de Novios</h3>
+          <div class="amen"><span>✦ Área de arreglo</span></div>
+        </div>
+      </button>
+      <button class="sp sp-c" onclick="openForm()">
+        <div class="sp-img i-alberca"></div>
+        <span class="cap">cóctel 80</span>
+        <span class="ph-tag">Foto: alberca</span>
+        <div class="sp-body">
+          <h3>Área de Alberca</h3>
+          <div class="amen"><span>🍸 Cóctel de bienvenida</span></div>
+        </div>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ LLUVIA ══════ -->
+<section class="rain">
+  <div class="container">
+    <div class="rain-g">
+      <div class="rv">
+        <span class="eyebrow">Mayo a octubre</span>
+        <h2>Llueva o truene, la fiesta sigue.</h2>
+        <p class="lede">En Tuxtla llueve medio año, justo en plena temporada de bodas. Por eso la terraza techada y climatizada recibe a tus 250 invitados sin mover una sola mesa de lugar.</p>
+        <p style="color:rgba(240,233,222,.62);font-size:14.5px;margin-bottom:24px">Sin plan B improvisado. Sin carpas rentadas a última hora. El montaje contempla la lluvia desde el día que firmas.</p>
+        <button class="btn btn-1" onclick="openForm()">Consulta tu fecha</button>
+      </div>
+      <div class="rain-vis rv"><div class="roof"></div><div class="glow"></div>
+        <span class="ph-tag" style="top:auto;bottom:14px;right:14px">Foto: terraza bajo lluvia</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ PAQUETES ══════ -->
+<section id="paquetes" class="alt">
+  <div class="container">
+    <div class="shead ctr rv">
+      <span class="eyebrow">Paquetes</span>
+      <h2>Un precio, todo adentro. Sin letra chica.</h2>
+      <p class="lede" style="margin:0 auto">Elige un paquete, ajusta tus invitados y mira el rango en el que estaría tu evento. Después te armamos la cotización exacta.</p>
+    </div>
+
+    <div class="pk-grid rv">
+      <button class="pk" data-pk="0" onclick="setPk(0)">
+        <h3>Esencial</h3>
+        <p class="for">XV años y eventos de 50 a 100</p>
+        <ul>
+          <li>Jardín o terraza</li>
+          <li>Mobiliario vintage y mantelería</li>
+          <li>Vajilla y cristalería</li>
+          <li>Meseros y capitán</li>
+          <li>Valet parking</li>
+          <li class="off">Banquete</li>
+          <li class="off">Barra libre</li>
+          <li class="off">DJ e iluminación</li>
+        </ul>
+        <div class="price">$480<small>por persona · desde</small></div>
+      </button>
+
+      <button class="pk on" data-pk="1" onclick="setPk(1)">
+        <span class="star">El más elegido</span>
+        <h3>Celebración</h3>
+        <p class="for">Bodas de 100 a 180</p>
+        <ul>
+          <li>Todo lo del paquete Esencial</li>
+          <li>Banquete de 3 tiempos</li>
+          <li>Barra libre nacional</li>
+          <li>DJ e iluminación arquitectónica</li>
+          <li>Montaje y desmontaje</li>
+          <li class="off">Coordinación integral</li>
+          <li class="off">Suite de novios</li>
+          <li class="off">Hora extra incluida</li>
+        </ul>
+        <div class="price">$780<small>por persona · desde</small></div>
+      </button>
+
+      <button class="pk" data-pk="2" onclick="setPk(2)">
+        <h3>Signature</h3>
+        <p class="for">Bodas de 180 a 250 y corporativo</p>
+        <ul>
+          <li>Todo lo del paquete Celebración</li>
+          <li>Barra libre premium</li>
+          <li>Coordinación integral del evento</li>
+          <li>Suite de novios</li>
+          <li>Pantalla y proyección</li>
+          <li>Una hora extra incluida</li>
+          <li>Descuento en fotografía</li>
+        </ul>
+        <div class="price">$1,150<small>por persona · desde</small></div>
+      </button>
+    </div>
+
+    <!-- ESTIMADOR -->
+    <div class="est rv" id="estimador">
+      <h3>¿Cuánto costaría tu evento?</h3>
+      <p class="est-sub">Mueve el número de invitados y agrega lo que te interese. Te damos el rango al instante.</p>
+
+      <div class="slide-wrap">
+        <label for="gsl">Número de invitados</label>
+        <div class="slide-val"><span id="gnum">150</span> invitados</div>
+        <input type="range" id="gsl" min="50" max="250" step="10" value="150" oninput="calc()" aria-label="Número de invitados">
+        <div class="slide-ends"><span>50</span><span>250</span></div>
+      </div>
+
+      <label>¿Algo más? (opcional)</label>
+      <div class="chips" id="addons">
+        <button class="chip" data-add="barra" data-pp="140">Barra premium</button>
+        <button class="chip" data-add="hora" data-fix="8000">Hora extra</button>
+        <button class="chip" data-add="foto" data-fix="6500">Cabina de fotos</button>
+        <button class="chip" data-add="led" data-fix="9000">Pantalla LED</button>
+        <button class="chip" data-add="piro" data-fix="5500">Pirotecnia fría</button>
+        <button class="chip" data-add="coord" data-fix="15000">Coordinación integral</button>
+      </div>
+
+      <div class="est-out">
+        <div class="lbl">Tu evento estaría entre</div>
+        <div class="est-num" id="estnum">$115,000 — $135,000</div>
+        <p class="est-note">Estimado orientativo en pesos mexicanos. Incluye renta del espacio ($7,800) y el paquete seleccionado. No incluye hora extra no marcada ni proveedores externos. La cotización exacta depende de tu menú y de la fecha.</p>
+        <button class="btn btn-1 btn-lg" onclick="openForm(true)">Recibir mi cotización exacta →</button>
+      </div>
+    </div>
+
+    <!-- NO COBRAMOS -->
+    <div class="two rv" style="margin-top:44px">
+      <div class="box ok">
+        <h3>Lo que no cobramos</h3>
+        <ul>
+          <li>Descorche de tu pastel</li>
+          <li>Limpieza posterior al evento</li>
+          <li>Estacionamiento para tus invitados</li>
+          <li>Exclusividad del jardín — un solo evento al día</li>
+        </ul>
+      </div>
+      <div class="box warn">
+        <h3>Lo que sí se cobra aparte</h3>
+        <ul>
+          <li>Hora extra después de las 2:00 a.m.</li>
+          <li>Mínimo de 50 invitados: por debajo se cobra 25% adicional por plato</li>
+          <li>Proveedores externos de audio o decoración</li>
+        </ul>
+      </div>
+    </div>
+    <p class="rv" style="text-align:center;font-size:14px;color:var(--laton-t);margin-top:24px;max-width:60ch;margin-left:auto;margin-right:auto">Te lo decimos antes de que preguntes. Así no hay sorpresas la noche del evento.</p>
+  </div>
+</section>
+
+<!-- ══════ GALERÍA ══════ -->
+<section id="galeria">
+  <div class="container">
+    <div class="shead rv">
+      <span class="eyebrow">Galería</span>
+      <h2>Así se ve un sábado aquí.</h2>
+      <p class="lede">Montajes reales, de día y de noche. Filtra por lo que estás planeando.</p>
+    </div>
+
+    <div class="filters rv" id="filters">
+      <button class="on" data-f="all">Todo</button>
+      <button data-f="boda">Bodas</button>
+      <button data-f="xv">XV Años</button>
+      <button data-f="corp">Corporativo</button>
+      <button data-f="montaje">Montajes</button>
+      <button data-f="noche">De noche</button>
+    </div>
+
+    <div class="gal rv" id="gal">
+      <button class="gi i-jardin" data-c="boda montaje" onclick="openForm()"><span class="lab">Montaje imperial · 180 invitados</span></button>
+      <button class="gi tall i-terraza" data-c="boda noche" onclick="openForm()"><span class="lab">Terraza de noche · boda 140</span></button>
+      <button class="gi i-pista" data-c="xv noche" onclick="openForm()"><span class="lab">Pista · XV años</span></button>
+      <button class="gi i-alberca" data-c="corp" onclick="openForm()"><span class="lab">Cóctel corporativo · 200 pax</span></button>
+      <button class="gi tall i-suite" data-c="boda" onclick="openForm()"><span class="lab">Suite de novios</span></button>
+      <button class="gi i-jardin" data-c="montaje corp" onclick="openForm()"><span class="lab">Montaje auditorio · 200 pax</span></button>
+      <button class="gi i-terraza" data-c="xv montaje" onclick="openForm()"><span class="lab">Redondas · XV años 160</span></button>
+      <button class="gi tall i-pista" data-c="boda noche" onclick="openForm()"><span class="lab">Primer baile</span></button>
+    </div>
+
+    <div class="rv" style="text-align:center;margin-top:36px">
+      <button class="btn btn-3" onclick="openForm()">¿Te gusta lo que ves? Consulta tu fecha</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ OPINIONES ══════ -->
+<section id="opiniones" class="alt">
+  <div class="container">
+    <div class="shead ctr rv">
+      <span class="eyebrow">Opiniones</span>
+      <h2>120 familias ya lo contaron en Google.</h2>
+      <p class="lede" style="margin:0 auto">4.8 de 5 estrellas. Estas son las tres cosas que más nos dicen. (Opiniones de ejemplo.)</p>
+    </div>
+
+    <div class="tg rv">
+      <div class="tc">
+        <span class="samp">Texto de ejemplo</span>
+        <div class="stars">★★★★★</div>
+        <blockquote>"El presupuesto final fue exactamente el que nos cotizaron desde el primer día. Ni un peso de sorpresa."</blockquote>
+        <div class="who">Boda · marzo 2026</div>
+        <a href="https://www.google.com/maps" class="glink" target="_blank" rel="noopener">Ver reseña en Google ↗</a>
+      </div>
+      <div class="tc">
+        <span class="samp">Texto de ejemplo</span>
+        <div class="stars">★★★★★</div>
+        <blockquote>"Ese día no tuve que resolver absolutamente nada. El capitán se adelantó a todo antes de que yo lo pensara."</blockquote>
+        <div class="who">XV años · enero 2026</div>
+        <a href="https://www.google.com/maps" class="glink" target="_blank" rel="noopener">Ver reseña en Google ↗</a>
+      </div>
+      <div class="tc">
+        <span class="samp">Texto de ejemplo</span>
+        <div class="stars">★★★★★</div>
+        <blockquote>"De lo que más hablaron los invitados fue la comida. Salió caliente y salió a tiempo para 180 personas."</blockquote>
+        <div class="who">Boda · noviembre 2025</div>
+        <a href="https://www.google.com/maps" class="glink" target="_blank" rel="noopener">Ver reseña en Google ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ FAQ ══════ -->
+<section id="preguntas">
+  <div class="container">
+    <div class="shead ctr rv">
+      <span class="eyebrow">Preguntas</span>
+      <h2>Lo que todos nos preguntan antes de apartar</h2>
+    </div>
+    <div class="faq rv">
+      <details class="fq"><summary>¿Qué pasa si llueve el día de mi evento?</summary>
+        <div class="ans"><p>Nada. La terraza techada y climatizada recibe hasta 180 invitados y el montaje se planea contemplando la lluvia desde que firmas. No hay carpas de última hora ni plan B improvisado.</p></div></details>
+      <details class="fq"><summary>¿Puedo llevar mi propio banquetero?</summary>
+        <div class="ans"><p>El banquete es nuestro y se cocina aquí mismo, en la cocina del jardín. Por eso sale caliente y sale a tiempo, incluso para 250 personas. Sí puedes traer tu pastel de donde quieras, sin costo de descorche.</p></div></details>
+      <details class="fq"><summary>¿Cuánto es el anticipo y qué pasa si cancelo?</summary>
+        <div class="ans"><p>El anticipo aparta tu fecha en exclusiva y las condiciones quedan por escrito en el contrato desde el primer día. Escríbenos y te compartimos la política completa antes de que decidas.</p></div></details>
+      <details class="fq"><summary>¿Cabe mi lista de 200 invitados con pista de baile?</summary>
+        <div class="ans"><p>Sí. El jardín principal recibe hasta 250 en montaje de redondas y 180 en imperial, con pista incluida. Mándanos tu número y te decimos exactamente cómo quedaría el montaje.</p></div></details>
+      <details class="fq"><summary>¿Hasta qué hora puede haber música?</summary>
+        <div class="ans"><p>El paquete cubre hasta las 2:00 a.m. A partir de ahí se cotiza hora extra, y en el paquete Signature ya viene una incluida.</p></div></details>
+      <details class="fq"><summary>¿Emiten factura?</summary>
+        <div class="ans"><p>Sí. Coméntalo desde la cotización y te la preparamos con los datos fiscales de tu empresa.</p></div></details>
+      <details class="fq"><summary>¿Hay estacionamiento para mis invitados?</summary>
+        <div class="ans"><p>Sí, sin costo, y con valet parking incluido en todos los paquetes.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ CTA FINAL ══════ -->
+<section class="rain" style="padding:clamp(56px,8vw,96px) 0">
+  <div class="container" style="text-align:center">
+    <div class="rv" style="max-width:640px;margin:0 auto">
+      <span class="eyebrow">Tu fecha</span>
+      <h2 style="color:var(--crema);margin-bottom:16px">Cuéntanos qué imaginas. Nosotros te decimos si tu fecha está libre.</h2>
+      <p style="color:rgba(240,233,222,.75);font-size:1.0625rem;margin-bottom:30px">Menos de 60 segundos. Te respondemos por WhatsApp en menos de 2 horas hábiles.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-1 btn-lg" onclick="openForm()">Consulta tu fecha →</button>
+        <a href="https://wa.me/520000000000" class="btn btn-2 btn-lg">💬 Escríbenos por WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ FOOTER ══════ -->
+<footer>
+  <div class="container">
+    <a href="#" class="fmap" target="_blank" rel="noopener">
+      <span class="pin">📍</span>
+      <b>Aquí va la dirección del salón</b>
+      <small>Tuxtla Gutiérrez, Chiapas</small>
+    </a>
+
+    <div class="fgrid">
+      <div class="fcol">
+        <span class="flogo">Quinta Modelo</span>
+        <p>Donde empiezan las historias que se cuentan por años.</p>
+        <div class="social">
+          <a href="#" target="_blank" rel="noopener" aria-label="Instagram">IG</a>
+          <a href="#" aria-label="Facebook">FB</a>
+          <a href="#" aria-label="TikTok">TT</a>
+        </div>
+      </div>
+      <div class="fcol">
+        <h4>Navegación</h4>
+        <a href="#espacios">Espacios</a>
+        <a href="#paquetes">Paquetes</a>
+        <a href="#galeria">Galería</a>
+        <a href="#opiniones">Opiniones</a>
+        <a href="#preguntas">Preguntas</a>
+      </div>
+      <div class="fcol">
+        <h4>Visítanos</h4>
+        <p style="font-size:13.5px">Dirección del salón<br>Tuxtla Gutiérrez, Chiapas</p>
+        <a href="tel:+520000000000">☎ 961 000 0000</a>
+        <a href="https://wa.me/520000000000">💬 WhatsApp</a>
+        <p style="font-size:13px;color:rgba(240,233,222,.5);margin-top:12px">Visitas con cita<br>Martes a viernes, 10:00 – 17:00 h</p>
+      </div>
+      <div class="fcol">
+        <h4>¿Aún no tienes fecha?</h4>
+        <div class="lead-box">
+          <b>7 preguntas que debes hacerle a un jardín antes de apartar</b>
+          <p>La guía que usan las parejas para no llevarse sorpresas. Gratis, a tu correo.</p>
+          <input type="email" placeholder="tu@correo.com" aria-label="Correo electrónico">
+          <button class="btn btn-1 btn-block" onclick="alert('Demo: aquí se conecta el webhook de captura.')">Recibir la guía</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="legal">
+      <span>© 2026 Quinta Modelo · Sitio demostrativo · Tuxtla Gutiérrez, Chiapas</span>
+      <span><a href="#">Aviso de privacidad</a> · <a href="#">Términos y condiciones</a></span>
+    </div>
+  </div>
+</footer>
+
+<a href="https://wa.me/520000000000" class="wa-float" aria-label="Escríbenos por WhatsApp">💬</a>
+
+<div class="mbar">
+  <button class="btn btn-1" onclick="openForm()">Consulta tu fecha</button>
+  <a href="https://wa.me/520000000000" class="btn btn-wa" aria-label="WhatsApp">💬</a>
+</div>
+
+<!-- ══════ MODAL ══════ -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Cotización">
+  <div class="mbox">
+    <button class="close" onclick="closeForm()" aria-label="Cerrar">✕</button>
+
+    <div class="prog" id="prog">
+      <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+      <span id="ptxt">Paso 1 de 4</span>
+    </div>
+
+    <!-- PASO 1 -->
+    <div class="step on" id="s1">
+      <h3>¿Qué vamos a celebrar?</h3>
+      <p class="hint">Tarda menos de 60 segundos.</p>
+      <div class="opt-g">
+        <button class="opt" onclick="pick1('Boda',this)"><span class="ic">💍</span><b>Boda</b></button>
+        <button class="opt" onclick="pick1('XV Años',this)"><span class="ic">👑</span><b>XV Años</b></button>
+        <button class="opt" onclick="pick1('Corporativo',this)"><span class="ic">💼</span><b>Corporativo</b></button>
+        <button class="opt" onclick="pick1('Otro',this)"><span class="ic">✦</span><b>Otro</b></button>
+      </div>
+    </div>
+
+    <!-- PASO 2 -->
+    <div class="step" id="s2">
+      <h3>¿Cuándo y cuántos?</h3>
+      <p class="hint">Si aún no tienes fecha exacta, no hay problema.</p>
+
+      <div class="fl">
+        <label>Fecha tentativa</label>
+        <div class="cal">
+          <div class="cal-h">
+            <button onclick="mv(-1)" id="pv" aria-label="Mes anterior">‹</button>
+            <b id="mlab">Marzo 2027</b>
+            <button onclick="mv(1)" aria-label="Mes siguiente">›</button>
+          </div>
+          <div class="cal-g" id="cg"></div>
+          <div class="cal-key">
+            <span><i style="color:var(--salvia)">●</i> Disponible</span>
+            <span><i style="color:var(--ambar)">!</i> Últimos lugares</span>
+            <span><i style="color:#B6B2AA">✕</i> Apartado</span>
+          </div>
+        </div>
+        <button class="pill" id="nodate" onclick="noDate()" style="width:100%">Aún no tengo fecha definida</button>
+      </div>
+
+      <div class="fl">
+        <label>Número de invitados</label>
+        <div class="pills" id="gpills">
+          <button class="pill" onclick="pickG('50 a 80',this)">50–80</button>
+          <button class="pill" onclick="pickG('80 a 120',this)">80–120</button>
+          <button class="pill on" onclick="pickG('120 a 180',this)">120–180</button>
+          <button class="pill" onclick="pickG('180 a 250',this)">180–250</button>
+          <button class="pill" onclick="pickG('más de 250',this)">+250</button>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="back" onclick="go(1)">← Atrás</button>
+        <button class="btn btn-1" onclick="go(3)">Continuar</button>
+      </div>
+    </div>
+
+    <!-- PASO 3 -->
+    <div class="step" id="s3">
+      <h3>¿En qué rango estás pensando invertir?</h3>
+      <p class="hint">Esto nos ayuda a armarte una propuesta realista, sin sorpresas.</p>
+
+      <div class="fl">
+        <div class="bud-g" id="buds">
+          <button class="bud" onclick="pickB('Menos de $60,000',this)">Menos de $60,000</button>
+          <button class="bud" onclick="pickB('$60,000 – $100,000',this)">$60,000 – $100,000</button>
+          <button class="bud" onclick="pickB('$100,000 – $150,000',this)">$100,000 – $150,000</button>
+          <button class="bud" onclick="pickB('$150,000 – $250,000',this)">$150,000 – $250,000</button>
+          <button class="bud" onclick="pickB('Más de $250,000',this)">Más de $250,000</button>
+          <button class="bud soft" onclick="pickB('Aún lo está definiendo',this)">Aún lo estoy definiendo</button>
+        </div>
+      </div>
+
+      <div class="fl">
+        <label>¿Qué te interesa incluir? (opcional)</label>
+        <div class="pills" id="ints">
+          <button class="pill" onclick="tog(this)">Banquete</button>
+          <button class="pill" onclick="tog(this)">Barra libre</button>
+          <button class="pill" onclick="tog(this)">DJ e iluminación</button>
+          <button class="pill" onclick="tog(this)">Coordinación</button>
+          <button class="pill" onclick="tog(this)">Hospedaje</button>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="back" onclick="go(2)">← Atrás</button>
+        <button class="btn btn-1" onclick="go(4)">Continuar</button>
+      </div>
+    </div>
+
+    <!-- PASO 4 -->
+    <div class="step" id="s4">
+      <h3>¿A dónde te enviamos tu propuesta?</h3>
+      <p class="hint" id="recap">Boda · 120 a 180 invitados</p>
+
+      <div class="fl">
+        <label for="fn">Tu nombre</label>
+        <input type="text" id="fn" placeholder="Ana" autocomplete="given-name">
+      </div>
+      <div class="fl">
+        <label for="fw">WhatsApp</label>
+        <div class="phone-row">
+          <div class="lada">+52</div>
+          <input type="tel" id="fw" placeholder="961 000 0000" autocomplete="tel">
+        </div>
+      </div>
+      <div class="fl">
+        <label for="fe">Correo <span style="text-transform:none;letter-spacing:0;font-weight:400" id="emlab">(opcional)</span></label>
+        <input type="email" id="fe" placeholder="tu@correo.com" autocomplete="email">
+      </div>
+
+      <div class="chk-row">
+        <input type="checkbox" id="fp">
+        <label for="fp" style="text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--grafito);font-weight:400;margin:0">Acepto el <a href="#">aviso de privacidad</a> y que me contacten sobre mi evento.</label>
+      </div>
+
+      <input type="text" class="hp" id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div id="ts"></div>
+      <div class="msg err" id="ferr"></div>
+
+      <button class="btn btn-1 btn-lg btn-block" id="sendBtn" onclick="submitForm()">Recibir mi propuesta</button>
+      <p class="fine">Sin compromiso · Respondemos en menos de 2 h hábiles · No compartimos tus datos</p>
+
+      <div class="nav-row"><button class="back" onclick="go(3)">← Atrás</button><span></span></div>
+    </div>
+
+    <!-- ÉXITO -->
+    <div class="step" id="s5">
+      <div class="done">
+        <div class="tick">✓</div>
+        <h3 id="dtitle">Listo. Ahora vamos a hacer que pase.</h3>
+        <p style="color:var(--laton-t)">Tu propuesta va en camino a tu WhatsApp.</p>
+        <div class="rec" id="drec"></div>
+        <div class="done-acts">
+          <a href="https://wa.me/520000000000" class="btn btn-wa btn-block" id="waDone">💬 Abrir WhatsApp ahora</a>
+          <button class="btn btn-3 btn-block" onclick="alert('Demo: aquí se descarga el brochure PDF.')">Descargar el brochure (PDF)</button>
+          <button class="btn btn-3 btn-block" onclick="alert('Demo: aquí se abre el agendador de visitas.')">Agendar visita al jardín</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════════
+   CONFIGURACIÓN — lo único que necesitas tocar para poner el sitio en vivo
+   ═══════════════════════════════════════════════════════════════════════════ */
+var CONFIG = {
+  // Endpoint del Worker. Si la landing vive en el mismo dominio, déjalo así.
+  endpoint: '/api/lead',
+
+  // WhatsApp de Alberi, formato internacional sin el signo +
+  whatsapp: '520000000000',
+
+  // Site key de Cloudflare Turnstile. Déjala vacía para desactivar el anti-spam.
+  turnstileSiteKey: '',
+
+  // true = no manda nada, sólo simula (se activa solo al abrir el archivo local)
+  demo: location.protocol === 'file:'
+};
+
+/* ══════ HEADER ══════ */
+var hd=document.getElementById('hd');
+function onScroll(){hd.classList.toggle('solid',window.scrollY>80);}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+function fitHead(){document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');}
+fitHead();
+window.addEventListener('resize',fitHead);
+window.addEventListener('load',fitHead);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHead);
+function killDemo(){var d=document.getElementById('demo');if(d)d.remove();fitHead();}
+
+/* ══════ MENÚ MÓVIL ══════ */
+function mopen(){document.getElementById('mpanel').classList.add('open');document.getElementById('scrim').classList.add('on');}
+function mclose(){document.getElementById('mpanel').classList.remove('open');document.getElementById('scrim').classList.remove('on');}
+
+/* ══════ REVEAL ══════ */
+var ro=new IntersectionObserver(function(es){es.forEach(function(e){
+  if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target);}});},{threshold:.12});
+document.querySelectorAll('.rv').forEach(function(el){ro.observe(el);});
+
+/* ══════ CONTADORES ══════ */
+var co=new IntersectionObserver(function(es){es.forEach(function(e){
+  if(!e.isIntersecting)return;co.unobserve(e.target);
+  var el=e.target,tgt=parseFloat(el.dataset.n),dec=+(el.dataset.dec||0),pre=el.dataset.pre||'',t0=null;
+  function tick(t){if(!t0)t0=t;var p=Math.min((t-t0)/1100,1);
+    el.textContent=pre+(tgt*(1-Math.pow(1-p,3))).toFixed(dec);
+    if(p<1)requestAnimationFrame(tick);}
+  requestAnimationFrame(tick);});},{threshold:.5});
+document.querySelectorAll('.cred b[data-n]').forEach(function(el){co.observe(el);});
+
+/* ══════ DÍA / NOCHE ══════ */
+var INTENT = { vioTour:false, usoEstimador:false };
+
+function setDN(n){
+  document.getElementById('bento').classList.toggle('night',!!n);
+  document.getElementById('tDay').classList.toggle('on',!n);
+  document.getElementById('tNight').classList.toggle('on',!!n);
+}
+
+/* ══════ ESTIMADOR ══════ */
+var PK=[{n:'Esencial',pp:480},{n:'Celebración',pp:780},{n:'Signature',pp:1150}];
+var RENTA=7800, pkSel=1;
+function setPk(i){pkSel=i;INTENT.usoEstimador=true;
+  document.querySelectorAll('.pk').forEach(function(b,j){b.classList.toggle('on',j===i);});calc();}
+document.querySelectorAll('#addons .chip').forEach(function(c){
+  c.addEventListener('click',function(){c.classList.toggle('on');calc();});});
+function money(n){return '$'+Math.round(n).toLocaleString('es-MX');}
+function calc(marcar){
+  if(marcar!==false)INTENT.usoEstimador=true;
+  var g=+document.getElementById('gsl').value;
+  document.getElementById('gnum').textContent=g;
+  var pp=PK[pkSel].pp, tot=g*pp+RENTA;
+  document.querySelectorAll('#addons .chip.on').forEach(function(c){
+    if(c.dataset.pp)tot+=g*(+c.dataset.pp);
+    if(c.dataset.fix)tot+=+c.dataset.fix;});
+  var lo=Math.round(tot*0.93/5000)*5000, hi=Math.round(tot*1.07/5000)*5000;
+  if(hi<=lo)hi=lo+5000;
+  document.getElementById('estnum').textContent=money(lo)+' — '+money(hi);
+}
+calc(false);
+
+/* ══════ GALERÍA ══════ */
+document.querySelectorAll('#gal .gi, .hero-cta a[href="#galeria"]').forEach(function(el){
+  el.addEventListener('click',function(){INTENT.vioTour=true;},{once:true});
+});
+document.querySelectorAll('#filters button').forEach(function(b){
+  b.addEventListener('click',function(){INTENT.vioTour=true;
+    document.querySelectorAll('#filters button').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on');
+    var f=b.dataset.f;
+    document.querySelectorAll('#gal .gi').forEach(function(g){
+      g.hidden = !(f==='all' || (g.dataset.c||'').split(' ').indexOf(f)>-1);
+    });
+  });
+});
+
+/* ══════ FORMULARIO ══════ */
+var D={tipo:'',fecha:'',inv:'120 a 180',pres:'',ints:[]};
+var MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+var hoy=new Date(), cy=hoy.getFullYear(), cm=hoy.getMonth()+6;
+if(cm>11){cy+=Math.floor(cm/12);cm=cm%12;}
+var minY=hoy.getFullYear(), minM=hoy.getMonth();
+
+function openForm(fromEst){
+  if(fromEst){
+    var g=+document.getElementById('gsl').value;
+    D.inv = g<=80?'50 a 80':g<=120?'80 a 120':g<=180?'120 a 180':g<=250?'180 a 250':'más de 250';
+    document.querySelectorAll('#gpills .pill').forEach(function(p){
+      p.classList.toggle('on', p.textContent.replace('–',' a ').replace('+250','más de 250')===D.inv);});
+    D.ints=[];
+    document.querySelectorAll('#addons .chip.on').forEach(function(c){D.ints.push(c.textContent);});
+  }
+  cargarTurnstile();
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow='hidden';
+  go(1);
+}
+function closeForm(){document.getElementById('modal').classList.remove('open');document.body.style.overflow='';}
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeForm();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeForm();});
+
+function go(n){
+  for(var i=1;i<=5;i++)document.getElementById('s'+i).classList.toggle('on',i===n);
+  var pg=document.getElementById('prog');
+  pg.style.display = n>=5 ? 'none' : 'flex';
+  if(n<5){
+    document.querySelectorAll('#prog .dots i').forEach(function(d,j){d.classList.toggle('on',j<n);});
+    document.getElementById('ptxt').textContent='Paso '+n+' de 4';
+  }
+  if(n===4){
+    limpiarError();
+    pintarTurnstile();
+    var r=[D.tipo||'Evento', D.inv+' invitados'];
+    if(D.fecha)r.push(D.fecha);
+    document.getElementById('recap').textContent=r.join(' · ');
+    document.getElementById('emlab').textContent = D.tipo==='Corporativo' ? '(necesario para tu factura)' : '(opcional)';
+  }
+  document.querySelector('.mbox').scrollTop=0;
+}
+function pick1(v,el){
+  D.tipo=v;
+  document.querySelectorAll('#s1 .opt').forEach(function(o){o.classList.remove('on');});
+  el.classList.add('on');
+  setTimeout(function(){go(2);},180);
+}
+function pickG(v,el){D.inv=v;
+  document.querySelectorAll('#gpills .pill').forEach(function(p){p.classList.remove('on');});
+  el.classList.add('on');}
+function pickB(v,el){D.pres=v;
+  document.querySelectorAll('#buds .bud').forEach(function(b){b.classList.remove('on');});
+  el.classList.add('on');}
+function tog(el){el.classList.toggle('on');
+  D.ints=[];document.querySelectorAll('#ints .pill.on').forEach(function(p){D.ints.push(p.textContent);});}
+function noDate(){
+  D.fecha='';
+  document.getElementById('nodate').classList.toggle('on');
+  document.querySelectorAll('#cg .cd').forEach(function(c){c.classList.remove('sel');});
+}
+
+/* calendario con disponibilidad simulada */
+function busyFor(y,m,d){var k=(y*37+m*17+d*11)%10;return k<2?'busy':(k<4?'last':'free');}
+function drawCal(){
+  document.getElementById('mlab').textContent=MESES[cm]+' '+cy;
+  document.getElementById('pv').disabled = (cy===minY&&cm<=minM);
+  var g=document.getElementById('cg');g.innerHTML='';
+  ['L','M','M','J','V','S','D'].forEach(function(d){
+    var e=document.createElement('div');e.className='dow';e.textContent=d;g.appendChild(e);});
+  var first=new Date(cy,cm,1).getDay(); first=(first+6)%7;
+  var days=new Date(cy,cm+1,0).getDate();
+  for(var i=0;i<first;i++){var b=document.createElement('div');b.className='cd empty';g.appendChild(b);}
+  for(var d=1;d<=days;d++){
+    var st=busyFor(cy,cm,d);
+    var btn=document.createElement('button');
+    btn.className='cd '+st; btn.textContent=d; btn.type='button';
+    btn.setAttribute('aria-label', d+' de '+MESES[cm]+': '+(st==='busy'?'apartado':st==='last'?'últimos lugares':'disponible'));
+    if(st==='busy'){btn.disabled=true;}
+    else{(function(dd,yy,mm){btn.addEventListener('click',function(){
+      document.querySelectorAll('#cg .cd').forEach(function(c){c.classList.remove('sel');});
+      this.classList.add('sel');
+      document.getElementById('nodate').classList.remove('on');
+      D.fecha=dd+' de '+MESES[mm].toLowerCase()+' de '+yy;});})(d,cy,cm);}
+    g.appendChild(btn);
+  }
+}
+function mv(n){cm+=n;if(cm>11){cm=0;cy++;}if(cm<0){cm=11;cy--;}drawCal();}
+drawCal();
+
+/* ══════ TURNSTILE (anti-spam invisible) ══════ */
+var tsId=null;
+function cargarTurnstile(){
+  if(!CONFIG.turnstileSiteKey||window.turnstile||document.getElementById('tsjs'))return;
+  var sc=document.createElement('script');
+  sc.id='tsjs'; sc.async=true; sc.defer=true;
+  sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  document.head.appendChild(sc);
+}
+function pintarTurnstile(){
+  if(!CONFIG.turnstileSiteKey||!window.turnstile||tsId!==null)return;
+  try{ tsId=window.turnstile.render('#ts',{sitekey:CONFIG.turnstileSiteKey,theme:'light'}); }catch(e){}
+}
+function tokenTurnstile(){
+  if(!CONFIG.turnstileSiteKey||!window.turnstile||tsId===null)return '';
+  try{ return window.turnstile.getResponse(tsId)||''; }catch(e){ return ''; }
+}
+
+/* ══════ ENVÍO ══════ */
+function errorForm(html){
+  var e=document.getElementById('ferr');
+  e.innerHTML=html; e.classList.add('on');
+  e.scrollIntoView({block:'nearest'});
+}
+function limpiarError(){ document.getElementById('ferr').classList.remove('on'); }
+
+function waFallback(){
+  var t='Hola, quiero cotizar mi evento en Alberi.';
+  if(D.tipo)t='Hola, quiero cotizar mi '+D.tipo.toLowerCase()+' en Alberi';
+  if(D.inv)t+=' para '+D.inv+' invitados';
+  if(D.fecha)t+=' el '+D.fecha;
+  return 'https://wa.me/'+CONFIG.whatsapp+'?text='+encodeURIComponent(t+'.');
+}
+
+function submitForm(){
+  limpiarError();
+  var nm=document.getElementById('fn').value.trim();
+  var wa=document.getElementById('fw').value.trim();
+  var em=document.getElementById('fe').value.trim();
+
+  if(nm.length<2){errorForm('Nos falta tu nombre para armarte la propuesta.');document.getElementById('fn').focus();return;}
+  if(wa.replace(/\D/g,'').length<10){errorForm('Nos falta tu WhatsApp para mandarte la propuesta.');document.getElementById('fw').focus();return;}
+  if(em&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)){errorForm('Ese correo no se ve bien. ¿Lo revisas?');document.getElementById('fe').focus();return;}
+  if(D.tipo==='Corporativo'&&!em){errorForm('Para un evento corporativo necesitamos tu correo para la cotización formal.');document.getElementById('fe').focus();return;}
+  if(!document.getElementById('fp').checked){errorForm('Necesitamos que aceptes el aviso de privacidad para poder contactarte.');return;}
+
+  var tk=tokenTurnstile();
+  if(CONFIG.turnstileSiteKey&&!tk){errorForm('Espera un segundo a que termine la verificación de seguridad y vuelve a intentar.');return;}
+
+  var btn=document.getElementById('sendBtn');
+  var textoOriginal=btn.textContent;
+  btn.disabled=true; btn.textContent='Preparando tu propuesta…';
+
+  var payload={
+    nombre:nm, whatsapp:wa, correo:em,
+    tipo:D.tipo, fecha:D.fecha, invitados:D.inv,
+    presupuesto:D.pres, intereses:D.ints,
+    vioTour:INTENT.vioTour, usoEstimador:INTENT.usoEstimador,
+    origen:location.href,
+    website:document.getElementById('hp').value,
+    turnstile:tk
+  };
+
+  function exito(res){
+    document.getElementById('waDone').href=(res&&res.whatsapp)||waFallback();
+    document.getElementById('dtitle').textContent='Listo, '+nm.split(' ')[0]+'. Ahora vamos a hacer que pase.';
+    document.getElementById('drec').innerHTML=
+      '<b>Tu solicitud</b><br>'+
+      (D.tipo||'Evento')+' · '+D.inv+' invitados'+(D.fecha?' · '+D.fecha:' · fecha por definir')+
+      (D.pres?'<br>Rango: '+D.pres:'')+
+      (D.ints.length?'<br>Te interesa: '+D.ints.join(', '):'')+
+      '<br><br><b>Contacto</b><br>WhatsApp +52 '+wa+(em?'<br>'+em:'')+
+      ((CONFIG.demo || (res && res.demo))
+        ? '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--arena2);font-size:12.5px;color:var(--laton-t)">Modo demo · no se envió nada. En cuanto configures las variables en Cloudflare, esto escribe en la hoja de leads y avisa por correo.</div>'
+        : '');
+    if(window.gtag)gtag('event','form_submit',{event_category:'lead',value:(res&&res.score)||0});
+    go(5);
+  }
+
+  function fallo(){
+    btn.disabled=false; btn.textContent=textoOriginal;
+    if(CONFIG.turnstileSiteKey&&window.turnstile&&tsId!==null){try{window.turnstile.reset(tsId);}catch(e){}}
+    errorForm('No se pudo enviar. <a href="'+waFallback()+'" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> y lo resolvemos ahora mismo.');
+  }
+
+  if(CONFIG.demo){ setTimeout(function(){exito(null);},600); return; }
+
+  var ctl=('AbortController' in window)?new AbortController():null;
+  var reloj=setTimeout(function(){if(ctl)ctl.abort();},12000);
+
+  fetch(CONFIG.endpoint,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload),
+    signal:ctl?ctl.signal:undefined
+  })
+  .then(function(r){return r.json().then(function(j){return {status:r.status,body:j};});})
+  .then(function(res){
+    clearTimeout(reloj);
+    if(res.body&&res.body.ok){exito(res.body);}
+    else if(res.status===422&&res.body&&res.body.campos){
+      btn.disabled=false; btn.textContent=textoOriginal;
+      errorForm('Revisa estos datos: '+res.body.campos.join(', ')+'.');
+    }
+    else{fallo();}
+  })
+  .catch(function(){clearTimeout(reloj);fallo();});
+}
+</script>
+</body>
+</html>
