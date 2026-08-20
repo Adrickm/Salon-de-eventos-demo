@@ -1142,7 +1142,10 @@ var CONFIG = {
   // Site key de Cloudflare Turnstile. Déjala vacía para desactivar el anti-spam.
   turnstileSiteKey: '',
 
-  // true = no manda nada, sólo simula (se activa solo al abrir el archivo local)
+  // true = no manda nada, sólo simula.
+  // Se activa solo al abrir el archivo local Y cuando /api/lead responde 404
+  // (o sea: sitio subido a un hosting estático sin backend, como Vercel sin
+  // funciones). Ponlo en true a mano si quieres forzar el modo demostración.
   demo: location.protocol === 'file:'
 };
 
@@ -1410,7 +1413,18 @@ function submitForm(){
     body:JSON.stringify(payload),
     signal:ctl?ctl.signal:undefined
   })
-  .then(function(r){return r.json().then(function(j){return {status:r.status,body:j};});})
+  .then(function(r){
+    return r.text().then(function(t){
+      var j=null; try{j=JSON.parse(t);}catch(e){}
+      // El backend SIEMPRE responde JSON. Si lo que llega no es JSON, es la
+      // página de error del hosting: el endpoint no existe. Eso es un estado
+      // de configuración (sitio estático sin backend), no una falla — así que
+      // caemos a modo demo en vez de enseñarle un error al cliente.
+      var noHayBackend = (j===null) && (r.status===404||r.status===405||r.status===501);
+      if(noHayBackend) return {status:200, body:{ok:true, demo:true}};
+      return {status:r.status, body:(j||{})};
+    });
+  })
   .then(function(res){
     clearTimeout(reloj);
     if(res.body&&res.body.ok){exito(res.body);}
